@@ -1,19 +1,19 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Home, Receipt, Plus, Layers, Handshake, type LucideIcon } from "lucide-react";
+import { Home, Receipt, Plus, Handshake, BarChart3, type LucideIcon } from "lucide-react";
 import { useSheet } from "@/lib/sheet";
 
 type Tab = { to: string; label: string; icon: LucideIcon };
 
 const leftTabs: Tab[] = [
   { to: "/",           label: "Home",       icon: Home      },
-  { to: "/groups",     label: "Groups",     icon: Layers    },
+  { to: "/expenses",   label: "Expenses",   icon: Receipt   },
 ];
 
 const rightTabs: Tab[] = [
-  { to: "/settlement", label: "Settle",     icon: Handshake },
-  { to: "/expenses",   label: "Expenses",   icon: Receipt   },
+  { to: "/settlement", label: "Settlement", icon: Handshake },
+  { to: "/reports",    label: "Reports",    icon: BarChart3 },
 ];
 
 export function BottomNav() {

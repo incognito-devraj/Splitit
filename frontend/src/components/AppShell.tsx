@@ -100,13 +100,16 @@ function MobileHeader() {
   return (
     <div className="md:hidden sticky top-0 z-30 px-4 pt-3">
       <div className="relative">
-        <div className={`absolute inset-0 flex items-center justify-between gap-3 rounded-full border border-border/60 px-3 py-2 shadow-[var(--shadow-card)] backdrop-blur-2xl bg-background/55 transition-all duration-300 ${
+        <div className={`absolute inset-0 flex items-center gap-2 rounded-full border border-border/60 px-3 py-2 shadow-[var(--shadow-card)] backdrop-blur-2xl bg-background/55 transition-all duration-300 ${
           scrolled ? "opacity-100 translate-y-0" : "pointer-events-none -translate-y-3 opacity-0"
         }`}>
-          <Link to="/" className="flex items-center gap-2 min-w-0">
+          <Link to="/" className="flex items-center gap-2 min-w-0 shrink-0">
             <img src="/favicons/android-chrome-192x192.png" alt="Splitit logo" className="size-8 rounded-xl shadow shrink-0" />
             <div className="text-sm font-semibold truncate">Splitit</div>
           </Link>
+          <div className="flex-1 min-w-0 flex justify-center">
+            <GroupSwitcher mobile />
+          </div>
           <div className="flex items-center gap-2 shrink-0">
             <ThemeToggle className="size-8" />
             <Link to="/settings" className="size-8 rounded-full overflow-hidden ring-2 ring-border">
@@ -116,11 +119,14 @@ function MobileHeader() {
             </Link>
           </div>
         </div>
-        <div className={`flex items-center justify-between gap-3 transition-all duration-300 ${scrolled ? "opacity-0" : "opacity-100"}`}>
-          <Link to="/" className="flex items-center gap-2 min-w-0">
+        <div className={`flex items-center gap-2 transition-all duration-300 ${scrolled ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+          <Link to="/" className="flex items-center gap-2 min-w-0 shrink-0">
             <img src="/favicons/android-chrome-192x192.png" alt="Splitit logo" className="size-8 rounded-xl shadow shrink-0" />
             <div className="text-sm font-semibold truncate">Splitit</div>
           </Link>
+          <div className="flex-1 min-w-0 flex justify-center">
+            <GroupSwitcher mobile />
+          </div>
           <div className="flex items-center gap-2 shrink-0">
             <ThemeToggle className="size-8" />
             <Link to="/settings" className="size-8 rounded-full overflow-hidden ring-2 ring-border">
@@ -249,7 +255,7 @@ function ThemeToggleSwitch() {
 }
 
 // ── Dynamic Island Group Switcher ─────────────────────────────────────────────
-export function GroupSwitcher({ compact: _compact = false }: { compact?: boolean }) {
+export function GroupSwitcher({ compact: _compact = false, mobile = false }: { compact?: boolean; mobile?: boolean }) {
   const { user, setUser } = useAuth();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -294,14 +300,14 @@ export function GroupSwitcher({ compact: _compact = false }: { compact?: boolean
   if (!user) return null;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={mobile ? "relative w-[min(10rem,36vw)] min-w-0" : "relative"}>
       <motion.button
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
         layout
         transition={{ type: "spring", stiffness: 400, damping: 30 }}
-        className="relative inline-flex items-center gap-2 bg-card/90 hover:bg-card border border-border/70 backdrop-blur-sm pl-3 pr-3 py-1.5 rounded-full transition-all min-w-[160px] shadow-[var(--shadow-card)]"
+        className={`relative inline-flex items-center ${mobile ? "w-full min-w-0 gap-1.5 px-2 py-1.5" : "min-w-[160px] gap-2 pl-3 pr-3 py-1.5"} bg-card/90 hover:bg-card border border-border/70 backdrop-blur-sm rounded-full transition-all shadow-[var(--shadow-card)]`}
       >
         <Layers className="size-3.5 text-primary shrink-0" />
         <span className="text-sm font-semibold truncate flex-1 text-left">
@@ -330,8 +336,8 @@ export function GroupSwitcher({ compact: _compact = false }: { compact?: boolean
           animate={{ opacity: 1, scaleY: 1, scaleX: 1, y: 0 }}
           exit={{ opacity: 0, scaleY: 0.5, scaleX: 0.9, y: -4 }}
           transition={{ type: "spring", stiffness: 380, damping: 26 }}
-          style={{ transformOrigin: "top right" }}
-          className="absolute right-0 top-full mt-2 z-[100] w-[min(18rem,calc(100vw-2rem))] rounded-3xl bg-card border border-border shadow-[0_12px_32px_rgba(0,0,0,.16)] overflow-hidden"
+          style={{ transformOrigin: mobile ? "top center" : "top right" }}
+          className={`absolute ${mobile ? "left-1/2 -translate-x-1/2" : "right-0"} top-full mt-2 z-[100] w-[min(18rem,calc(100vw-2rem))] rounded-3xl bg-card border border-border shadow-[0_12px_32px_rgba(0,0,0,.16)] overflow-hidden`}
         >
           <div className="px-4 py-3 border-b border-border/60">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Switch group</p>
