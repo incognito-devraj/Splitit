@@ -581,3 +581,50 @@
   }
   .balance-actions { margin-top: 1.75rem; }
 }
+
+/* Keep balance controls and footer inside their card at browser zoom. */
+@container (max-width: 700px) {
+  .balance-hero { max-width: 68%; }
+  .balance-art {
+    top: 2%;
+    right: 1%;
+    width: 28cqi;
+  }
+  .balance-actions {
+    width: 68%;
+    max-width: 68%;
+    margin-top: 1rem;
+    gap: 0.5rem;
+  }
+  .balance-actions > .balance-action-pill {
+    gap: clamp(0.25rem, 1.5cqi, 0.625rem);
+    padding-inline: clamp(0.375rem, 2cqi, 0.875rem);
+  }
+  .balance-action-pill > div:first-child {
+    width: clamp(1.5rem, 7cqi, 2.25rem);
+    height: clamp(1.5rem, 7cqi, 2.25rem);
+  }
+  .balance-action-copy { flex: 1 1 0%; }
+  .balance-action-copy > div:first-child {
+    font-size: clamp(0.55rem, 2.2cqi, 0.75rem);
+  }
+  .balance-footer-row { flex-wrap: wrap; row-gap: 0.35rem; }
+  .balance-footer-metrics {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 14rem;
+    font-size: clamp(0.625rem, 2cqi, 0.875rem);
+  }
+}
+
+@container (max-width: 440px) {
+  .balance-hero { max-width: 72%; }
+  .balance-art { width: 25cqi; }
+  .balance-actions { width: 100%; max-width: 100%; }
+  .balance-actions > .balance-action-pill { padding-inline: 0.5rem; }
+  .balance-footer-metrics {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}

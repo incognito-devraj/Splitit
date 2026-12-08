@@ -456,7 +456,7 @@ function Dashboard() {
                     <div className="size-9 rounded-full bg-white/25 backdrop-blur-sm grid place-items-center shrink-0">
                       <Icon className="size-4 text-white" />
                     </div>
-                    <div className="min-w-0">
+                    <div className="balance-action-copy min-w-0">
                       <div className="text-white/80 text-xs font-semibold leading-none mb-1 whitespace-nowrap">{label}</div>
                       <div
                         className="whitespace-nowrap font-extrabold tabular leading-none"
@@ -476,7 +476,7 @@ function Dashboard() {
                 transition={{ duration: 0.4, delay: 1.05 }}
                 className="relative z-10 mt-auto pt-4 border-t border-white/25"
               >
-                <div className="flex items-center gap-2">
+                <div className="balance-footer-row flex items-center gap-2">
                   <div className="flex items-center gap-2 text-white/75 text-sm font-semibold shrink-0">
                     <Receipt className="size-4" />
                     Total spent
