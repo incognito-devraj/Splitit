@@ -103,7 +103,7 @@ export function FinancialSummaryCard({
       {/* Top highlight */}
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
 
-      <div className="relative p-5 sm:p-6">
+      <div className="relative p-4 sm:p-5">
         {/* Label */}
         <motion.p
           initial={{ opacity: 0, y: 6 }}
@@ -123,7 +123,7 @@ export function FinancialSummaryCard({
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="mt-1 text-5xl sm:text-6xl font-extrabold tabular tracking-tight leading-none">
+            <div className="mt-1 text-4xl sm:text-5xl font-extrabold tabular tracking-tight leading-none">
               {inView ? (
                 <CountUpINR
                   target={absNet}
