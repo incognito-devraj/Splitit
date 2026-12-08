@@ -1,10 +1,52 @@
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid,
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Customized,
   Tooltip, ResponsiveContainer,
 } from "recharts";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 export interface MonthlyPoint { month: string; amount: number }
+
+interface TrendGraphPoint {
+  x?: number;
+  y?: number;
+  payload?: { month?: string; amount?: number };
+}
+
+function DrawnTrendStroke({ formattedGraphicalItems, reduceMotion = false }: {
+  formattedGraphicalItems?: Array<{ props?: { points?: TrendGraphPoint[] } }>;
+  reduceMotion?: boolean;
+}) {
+  const points = formattedGraphicalItems?.[0]?.props?.points?.filter(
+    (point): point is TrendGraphPoint & { x: number; y: number } =>
+      Number.isFinite(point.x) && Number.isFinite(point.y),
+  ) ?? [];
+
+  if (points.length < 2) return null;
+
+  const pathData = points
+    .map((point, index) => `${index === 0 ? "M" : "L"}${point.x},${point.y}`)
+    .join(" ");
+  const seriesKey = points.map((point) => `${point.payload?.month ?? ""}:${point.payload?.amount ?? ""}`).join("|");
+  const lastPoint = points[points.length - 1];
+
+  return (
+    <g>
+      <motion.path
+        key={seriesKey}
+        d={pathData}
+        fill="none"
+        stroke="#22c9a0"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={reduceMotion ? false : { pathLength: 0, opacity: 0.7 }}
+        animate={{ pathLength: 1, opacity: 1 }}
+        transition={{ duration: reduceMotion ? 0 : 1.1, ease: "easeInOut", delay: reduceMotion ? 0 : 0.08 }}
+      />
+      <circle cx={lastPoint.x} cy={lastPoint.y} r={4} fill="white" stroke="#22c9a0" strokeWidth={2.5} />
+    </g>
+  );
+}
 
 function PeakTooltip({ active, payload, label }: { active?: boolean; payload?: { value: number }[]; label?: string }) {
   if (!active || !payload?.length) return null;
@@ -25,6 +67,7 @@ interface Props {
 }
 
 export function PremiumTrendChart({ data, isLoading, height = 160 }: Props) {
+  const reduceMotion = useReducedMotion() ?? false;
   const viewState = isLoading ? "loading" : data.length === 0 ? "empty" : "chart";
   const contentHeight = height === "100%" ? "100%" : height;
 
@@ -122,10 +165,10 @@ export function PremiumTrendChart({ data, isLoading, height = 160 }: Props) {
         />
 
         <Area
-          type="monotoneX"
+          type="linear"
           dataKey="amount"
-          stroke="#22c9a0"
-          strokeWidth={2.5}
+          stroke="transparent"
+          strokeWidth={0}
           fill="url(#trendFill)"
           dot={(props) => {
             const { cx, cy, index, payload } = props;
@@ -150,10 +193,11 @@ export function PremiumTrendChart({ data, isLoading, height = 160 }: Props) {
           }}
           activeDot={{ r: 6, fill: "#22c9a0", stroke: "white", strokeWidth: 2 }}
           animationDuration={900}
-          animationBegin={120}
+          animationBegin={0}
           animationEasing="ease-out"
-          isAnimationActive
+          isAnimationActive={!reduceMotion}
         />
+        <Customized component={DrawnTrendStroke} reduceMotion={reduceMotion} />
       </AreaChart>
     </ResponsiveContainer>
        </motion.div>

@@ -1,6 +1,5 @@
 ﻿import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { PieChart, Pie, Cell, Sector, ResponsiveContainer, type SectorProps } from "recharts";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CATEGORIES } from "@/lib/store";
 
 function CategoryPlaceholder({ loading }: { loading: boolean }) {
@@ -23,7 +22,7 @@ function CategoryPlaceholder({ loading }: { loading: boolean }) {
         )}
       </div>
       <div className="category-donut-size relative shrink-0" aria-hidden="true">
-        <div className={`category-donut-placeholder ${loading ? "category-donut-loading shimmer" : ""}`}>
+        <div className={`category-donut-placeholder ${loading ? "category-donut-loading" : ""}`}>
           {!loading && <span className="category-empty-icon">%</span>}
         </div>
       </div>
@@ -31,24 +30,20 @@ function CategoryPlaceholder({ loading }: { loading: boolean }) {
   );
 }
 
-function ActiveDonutSector({
-  cx = 0, cy = 0, innerRadius = 0, outerRadius = 0, startAngle = 0, endAngle = 0,
-  fill = "#00C98A", payload,
-}: SectorProps & { payload?: { color?: string } }) {
-  const glow = payload?.color ?? "#65FFD0";
-  return (
-    <g>
-      {/* Nested, transparent arc bands soften the halo without rectangular SVG filters. */}
-      <Sector cx={cx} cy={cy} innerRadius={outerRadius + 1} outerRadius={outerRadius + 4}
-        startAngle={startAngle} endAngle={endAngle} fill={glow} fillOpacity={0.1} />
-      <Sector cx={cx} cy={cy} innerRadius={outerRadius + 3} outerRadius={outerRadius + 7}
-        startAngle={startAngle} endAngle={endAngle} fill={glow} fillOpacity={0.045} />
-      <Sector cx={cx} cy={cy} innerRadius={outerRadius + 6} outerRadius={outerRadius + 11}
-        startAngle={startAngle} endAngle={endAngle} fill={glow} fillOpacity={0.018} />
-      <Sector cx={cx} cy={cy} innerRadius={innerRadius} outerRadius={outerRadius}
-        startAngle={startAngle} endAngle={endAngle} fill={fill} />
-    </g>
-  );
+const DONUT_RADIUS = 36;
+
+function arcPath(startAngle: number, endAngle: number) {
+  const pointAt = (angle: number) => {
+    const radians = (angle * Math.PI) / 180;
+    return {
+      x: 50 + DONUT_RADIUS * Math.cos(radians),
+      y: 50 + DONUT_RADIUS * Math.sin(radians),
+    };
+  };
+  const start = pointAt(startAngle);
+  const end = pointAt(endAngle);
+  const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+  return `M ${start.x} ${start.y} A ${DONUT_RADIUS} ${DONUT_RADIUS} 0 ${largeArc} 1 ${end.x} ${end.y}`;
 }
 
 interface CategoryPoint { category: string; total: number }
@@ -56,6 +51,7 @@ interface Props { categories: CategoryPoint[]; isLoading: boolean }
 
 export function PremiumDonutChart({ categories, isLoading }: Props) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const reduceMotion = useReducedMotion() ?? false;
   const topCats = categories.slice(0, 15);
   const total = topCats.reduce((s, c) => s + c.total, 0);
 
@@ -65,6 +61,16 @@ export function PremiumDonutChart({ categories, isLoading }: Props) {
     color: CATEGORIES.find((cat) => cat.id === c.category)?.tint ?? CATEGORIES[CATEGORIES.length - 1].tint,
     pct: total > 0 ? Math.round((c.total / total) * 100) : 0,
   }));
+
+  let nextAngle = -90;
+  const donutArcs = donutData.map((item) => {
+    const sweep = total > 0 ? (item.value / total) * 360 : 0;
+    const gap = Math.min(1.5, sweep * 0.15);
+    const startAngle = nextAngle + gap / 2;
+    const endAngle = nextAngle + sweep - gap / 2;
+    nextAngle += sweep;
+    return { ...item, path: arcPath(startAngle, endAngle) };
+  });
 
   const centerItem = activeIndex !== null ? donutData[activeIndex] : donutData[0];
 
@@ -121,41 +127,35 @@ export function PremiumDonutChart({ categories, isLoading }: Props) {
 
       {/* RIGHT: donut — no Tooltip so zero rectangle flash */}
       <div className="category-donut-size relative shrink-0">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-            <Pie
-              data={donutData}
-              cx="50%"
-              cy="50%"
-              innerRadius="58%"
-              outerRadius="95%"
-              paddingAngle={1.5}
-              dataKey="value"
-              activeIndex={activeIndex ?? undefined}
-              activeShape={ActiveDonutSector}
-              strokeWidth={0}
-              animationBegin={0}
-              animationDuration={900}
-              onMouseEnter={(_, index) => setActiveIndex(index)}
-              onMouseLeave={() => setActiveIndex(null)}
-              isAnimationActive
-            >
-              {donutData.map((entry, i) => (
-                <Cell
-                  key={i}
-                  fill={entry.color}
-                  opacity={activeIndex === null || activeIndex === i ? 1 : 0.3}
-                  style={{
-                    cursor: "pointer",
-                    transition: "opacity 0.15s",
-                    outline: "none",
-                  }}
-                />
-              ))}
-            </Pie>
-            {/* No <Tooltip> — that's what causes the rectangle overlay */}
-          </PieChart>
-        </ResponsiveContainer>
+        <svg viewBox="0 0 100 100" className="size-full overflow-visible" role="img" aria-label="Expense categories donut chart">
+          {donutArcs.map((item, i) => {
+            const selected = activeIndex === i;
+            const visible = activeIndex === null || selected;
+            return (
+              <motion.path
+                key={item.name}
+                d={item.path}
+                fill="none"
+                stroke={item.color}
+                strokeWidth="18"
+                strokeLinecap="butt"
+                pathLength={1}
+                initial={reduceMotion ? false : { pathLength: 0, opacity: 0.35 }}
+                animate={{ pathLength: 1, opacity: visible ? 1 : 0.28 }}
+                transition={reduceMotion
+                  ? { duration: 0 }
+                  : { pathLength: { duration: 0.9, ease: "easeInOut", delay: i * 0.045 }, opacity: { duration: 0.18 } }}
+                style={{
+                  cursor: "pointer",
+                  filter: selected ? `drop-shadow(0 0 7px ${item.color}88)` : "none",
+                  transition: "filter 180ms ease-out",
+                }}
+                onMouseEnter={() => setActiveIndex(i)}
+                onMouseLeave={() => setActiveIndex(null)}
+              />
+            );
+          })}
+        </svg>
 
         {/* Center label */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -163,7 +163,7 @@ export function PremiumDonutChart({ categories, isLoading }: Props) {
             key={centerItem?.name ?? "empty"}
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : 0.16 }}
             className="text-center"
           >
             <div className="text-2xl font-black text-foreground leading-none tabular">
