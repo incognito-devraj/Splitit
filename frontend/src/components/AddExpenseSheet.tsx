@@ -256,7 +256,8 @@ function StepCategory({ onPick }: { onPick: (c: Category) => void }) {
             transition={{ delay: i * 0.015 }}
             whileTap={{ scale: 0.90 }}
             onClick={() => onPick(c.id)}
-            className="group flex flex-col items-center justify-center gap-1 py-2.5 rounded-2xl bg-muted/50 border border-border hover:border-primary/30 hover:bg-primary/5 transition-all duration-150"
+            className="expense-category-tile group flex flex-col items-center justify-center gap-1 py-2.5 rounded-2xl transition-all duration-150"
+            style={{ "--category-color": c.tint } as import("react").CSSProperties}
           >
             <span className="text-2xl leading-none">{c.emoji}</span>
             <span className="text-[9px] font-medium text-muted-foreground text-center leading-tight px-0.5 line-clamp-1">

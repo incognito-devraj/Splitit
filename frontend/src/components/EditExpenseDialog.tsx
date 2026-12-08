@@ -161,11 +161,10 @@ export function EditExpenseDialog({ expense, open, onClose, onSaved }: Props) {
                       key={c.id}
                       type="button"
                       onClick={() => setCategory(c.id)}
-                      className={`flex flex-col items-center gap-1 p-2 rounded-2xl border transition-all ${
-                        category === c.id
-                          ? "border-primary bg-primary/10 shadow-[0_0_0_2px_var(--color-primary)]"
-                          : "border-border bg-muted/40 hover:bg-muted"
+                      className={`expense-category-tile flex flex-col items-center gap-1 p-2 rounded-2xl border transition-all ${
+                        category === c.id ? "is-selected" : ""
                       }`}
+                      style={{ "--category-color": c.tint } as import("react").CSSProperties}
                     >
                       <span className="text-xl">{c.emoji}</span>
                       <span className="text-[9px] font-medium text-muted-foreground">{c.label}</span>
