@@ -1,4 +1,5 @@
 ﻿import { motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { type ApiBalance } from "@/lib/api/endpoints";
 
 interface Props {
@@ -92,19 +93,26 @@ function BalancesContent({
         </>
       )}
 
-      {isLoading ? (
-        <div className="balance-member-grid h-full">
-          {[1, 2, 3].map((i) => <div key={i} className="min-h-[180px] rounded-2xl bg-muted shimmer" />)}
-        </div>
-      ) : members.length === 0 ? (
-        <div className="text-sm text-muted-foreground text-center py-6">No members yet</div>
-      ) : (
-        <div className="balance-member-grid h-full">
-          {members.map((b, i) => (
-            <MemberRow key={b.userId} b={b} isMe={b.userId === currentUserId} delay={i * 0.06} />
-          ))}
-        </div>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {isLoading ? (
+          <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.22 }} className="balance-member-grid h-full">
+            {[1, 2, 3].map((i) => <div key={i} className="min-h-[180px] rounded-2xl bg-muted shimmer" />)}
+          </motion.div>
+        ) : members.length === 0 ? (
+          <motion.div key="empty" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.24 }} className="text-sm text-muted-foreground text-center py-6">
+            No members yet
+          </motion.div>
+        ) : (
+          <motion.div key="members" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.28, ease: "easeOut" }} className="balance-member-grid h-full">
+            {members.map((b, i) => (
+              <MemberRow key={b.userId} b={b} isMe={b.userId === currentUserId} delay={i * 0.06} />
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { type ApiExpense } from "@/lib/api/endpoints";
@@ -31,21 +31,19 @@ export function RecentExpensesList({ expenses, isLoading, onAddFirst, onSelect }
         </Link>
       </div>
 
-      {/* Skeletons */}
-      {isLoading && (
-        <div className="space-y-2">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-16 rounded-2xl bg-card border border-border shimmer" />
-          ))}
-        </div>
-      )}
-
-      {/* Empty */}
-      {!isLoading && expenses.length === 0 && (
+      <AnimatePresence mode="wait" initial={false}>
+      {isLoading ? (
+        <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.22 }} className="space-y-2">
+          {[1, 2, 3].map((i) => <div key={i} className="h-16 rounded-2xl bg-card border border-border shimmer" />)}
+        </motion.div>
+      ) : expenses.length === 0 ? (
         <motion.div
+          key="empty"
           variants={cardVariants}
           initial="hidden"
           animate="visible"
+          exit={{ opacity: 0, y: -4 }}
           transition={SPRING}
           className="flex flex-col items-center justify-center py-10 rounded-3xl bg-card border border-border gap-3"
         >
@@ -58,10 +56,9 @@ export function RecentExpensesList({ expenses, isLoading, onAddFirst, onSelect }
             <Plus className="size-3.5" /> Add first expense
           </button>
         </motion.div>
-      )}
-
-      {/* List */}
-      <div className="space-y-2">
+      ) : (
+      <motion.div key="expenses" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+        transition={{ duration: 0.28, ease: "easeOut" }} className="space-y-2">
         {expenses.map((e, i) => {
           const cat = CATEGORIES.find((c) => c.id === e.category) ?? CATEGORIES[CATEGORIES.length - 1];
           return (
@@ -96,7 +93,9 @@ export function RecentExpensesList({ expenses, isLoading, onAddFirst, onSelect }
             </motion.button>
           );
         })}
-      </div>
+      </motion.div>
+      )}
+      </AnimatePresence>
     </div>
   );
 }

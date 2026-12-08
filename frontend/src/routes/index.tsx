@@ -508,7 +508,7 @@ function Dashboard() {
             <h2 className="text-base font-bold">By Category</h2>
           </div>
           <motion.div
-            key={`category-${activeGroupId ?? "none"}-${catLoading ? "loading" : "ready"}`}
+            key={`category-${activeGroupId ?? "none"}`}
             className="category-chart-motion"
             initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, ease: "easeOut" }}
@@ -527,7 +527,7 @@ function Dashboard() {
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar p-4">
             <AnimatePresence mode="wait">
               {activeTab === "balances" && (
-                <motion.div key={`balances-${activeGroupId ?? "none"}-${balLoading ? "loading" : "ready"}`} className="h-full"
+                <motion.div key={`balances-${activeGroupId ?? "none"}`} className="h-full"
                   initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
                   <BalancesCard balances={balances} currentUserId={user?._id} isLoading={balLoading && !!activeGroupId} noWrapper />
@@ -574,7 +574,7 @@ function Dashboard() {
           </div>
           <div className="flex-1 min-h-0">
             <motion.div
-              key={`trend-${activeGroupId ?? "none"}-${expLoading ? "loading" : "ready"}`}
+              key={`trend-${activeGroupId ?? "none"}`}
               className="h-full min-h-0"
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, ease: "easeOut" }}

@@ -2,6 +2,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer,
 } from "recharts";
+import { AnimatePresence, motion } from "framer-motion";
 
 export interface MonthlyPoint { month: string; amount: number }
 
@@ -24,13 +25,24 @@ interface Props {
 }
 
 export function PremiumTrendChart({ data, isLoading, height = 160 }: Props) {
-  if (isLoading) {
-    return <div className="w-full rounded-2xl bg-muted shimmer" style={{ height: height === "100%" ? "100%" : height }} />;
-  }
-  if (data.length === 0) {
+  const viewState = isLoading ? "loading" : data.length === 0 ? "empty" : "chart";
+  const contentHeight = height === "100%" ? "100%" : height;
+
+  if (viewState !== "chart") {
     return (
-      <div className="flex items-center justify-center text-sm text-muted-foreground" style={{ height: height === "100%" ? "100%" : height }}>
-        No data yet
+      <div className="trend-chart-stage w-full" style={{ height: contentHeight }} aria-live={isLoading ? "polite" : undefined}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={viewState}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
+            className={`h-full w-full rounded-2xl ${isLoading ? "bg-muted shimmer" : "flex items-center justify-center text-sm text-muted-foreground"}`}
+          >
+            {!isLoading && "No data yet"}
+          </motion.div>
+        </AnimatePresence>
       </div>
     );
   }
@@ -58,7 +70,17 @@ export function PremiumTrendChart({ data, isLoading, height = 160 }: Props) {
   const latestIndex = chartData.length - 1;
 
   return (
-    <ResponsiveContainer width="100%" height={height}>
+    <div className="trend-chart-stage w-full" style={{ height: contentHeight }}>
+      <AnimatePresence mode="wait" initial={false}>
+       <motion.div
+         key="chart"
+         initial={{ opacity: 0, y: 10, scale: 0.99 }}
+         animate={{ opacity: 1, y: 0, scale: 1 }}
+         exit={{ opacity: 0, y: -4 }}
+         transition={{ duration: 0.34, ease: "easeOut" }}
+         className="h-full w-full min-h-0"
+       >
+    <ResponsiveContainer width="100%" height="100%">
       <AreaChart data={chartData} margin={{ top: 28, right: 8, left: 10, bottom: 0 }}>
         <defs>
           <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
@@ -128,9 +150,14 @@ export function PremiumTrendChart({ data, isLoading, height = 160 }: Props) {
           }}
           activeDot={{ r: 6, fill: "#22c9a0", stroke: "white", strokeWidth: 2 }}
           animationDuration={900}
+          animationBegin={120}
           animationEasing="ease-out"
+          isAnimationActive
         />
       </AreaChart>
     </ResponsiveContainer>
+       </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
