@@ -38,14 +38,14 @@ function GroupsPage() {
         <p className="text-sm text-muted-foreground mt-1">Manage all your groups</p>
       </div>
 
-      <div className="px-4 sm:px-6 mt-4">
+      <div className="px-4 sm:px-6 mt-4 flex justify-center">
         <div className="flex rounded-2xl bg-card border border-border p-1 gap-0.5 overflow-x-auto no-scrollbar">
           {tabs.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`flex-1 min-w-0 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-semibold transition-all hover:-translate-y-0.5 whitespace-nowrap px-1.5 ${
+              className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap px-3 ${
                 tab === t.id ? "gradient-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}>
-              {t.icon} <span className="truncate">{t.label}</span>
+              {t.icon} {t.label}
             </button>
           ))}
         </div>
@@ -118,7 +118,7 @@ function MyGroupsTab({ onManage }: { onManage: (id: string) => void }) {
 
   return (
     <TabWrap>
-      {groups.map((group, i) => {
+      {groups.map((group: (typeof groups)[0], i: number) => {
         const isActive = group._id === activeGroupId;
         const isAdmin = typeof group.adminId === "object"
           ? group.adminId._id === user?._id
@@ -697,7 +697,7 @@ function RequestsTab() {
         </div>
       ) : (
         <div className="space-y-3">
-          {pendingRequests.map((req, i) => (
+          {pendingRequests.map((req: (typeof pendingRequests)[0], i: number) => (
             <motion.div key={req._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }} whileHover={{ y: -3, scale: 1.01 }}
               className="p-4 rounded-3xl bg-card border border-border transition-all hover:border-primary/30 hover:shadow-[0_16px_34px_rgba(0,0,0,0.12)]">
@@ -740,7 +740,7 @@ function RequestsTab() {
 function TabWrap({ children }: { children: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2 }} className="px-4 sm:px-6 mt-4 pb-6 space-y-3">
+      transition={{ duration: 0.2 }} className="px-4 sm:px-6 mt-4 pb-6 space-y-3 max-w-2xl mx-auto">
       {children}
     </motion.div>
   );

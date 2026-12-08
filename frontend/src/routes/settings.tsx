@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ChevronRight, Bell, Moon, HelpCircle, Shield, LogOut, Copy, Check, Users, DoorOpen } from "lucide-react";
+import { ChevronRight, Bell, Moon, HelpCircle, Shield, LogOut, Users, DoorOpen } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
@@ -17,7 +17,6 @@ function Settings() {
   const { user, logout, setUser } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [copied, setCopied] = useState(false);
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const activeGroupId = user?.groupId ?? null;
 
@@ -46,14 +45,6 @@ function Settings() {
       if (!data.data.groupId) navigate({ to: "/onboarding" });
     },
   });
-
-  const copyCode = () => {
-    if (group?.inviteCode) {
-      navigator.clipboard.writeText(group.inviteCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -109,19 +100,7 @@ function Settings() {
             <ChevronRight className="size-4 text-muted-foreground" />
           </Link>
 
-          {/* Invite code — permanent, copy only */}
-          <div className="p-4 rounded-2xl bg-card border border-border transition-all hover:border-primary/30 hover:shadow-[0_12px_28px_rgba(0,0,0,0.10)]">
-            <div className="text-xs text-muted-foreground mb-2">Group Invite Code</div>
-            <div className="flex items-center gap-3">
-              <div className="flex-1 font-mono font-bold tracking-[0.25em] text-xl">{group.inviteCode}</div>
-              <button onClick={copyCode} className="size-9 rounded-xl bg-muted grid place-items-center transition-all hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary">
-                {copied ? <Check className="size-4 text-green-400" /> : <Copy className="size-4" />}
-              </button>
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-2">
-              Share this code with people you want to invite. It never changes.
-            </p>
-          </div>
+          {/* Invite code lives only in Groups page, not here */}
         </div>
       )}
 

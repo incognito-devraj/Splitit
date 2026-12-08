@@ -1,13 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { groupApi, joinRequestApi, ApiDiscoverGroup } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth";
 import { QK } from "@/lib/queryKeys";
 import { ThemeToggle } from "@/lib/theme";
-import { Clock, Users, UserCheck, Search, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { Clock, Users, UserCheck, Search, Loader2, CheckCircle, XCircle, LogOut, ChevronDown } from "lucide-react";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({ meta: [{ title: "Splitit - Set up a group" }] }),
@@ -16,6 +16,81 @@ export const Route = createFileRoute("/onboarding")({
 
 type Tab = "create" | "join" | "discover";
 type JoinStep = "code" | "type" | "pending";
+
+// ─── User menu dropdown (avatar + logout) ─────────────────────────────────────
+
+function UserMenu() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const handleLogout = async () => {
+    setOpen(false);
+    await logout();
+    navigate({ to: "/login" });
+  };
+
+  if (!user) return null;
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 rounded-full border border-border bg-card/80 backdrop-blur px-2 py-1.5 shadow-sm hover:border-primary/40 transition-all"
+      >
+        {/* Avatar */}
+        <div className="size-7 rounded-full overflow-hidden shrink-0 ring-2 ring-border">
+          {user.avatar
+            ? <img src={user.avatar} alt={user.name} className="size-full object-cover" />
+            : <div className="size-full bg-primary/20 grid place-items-center text-xs font-bold text-primary">
+                {user.name?.[0]?.toUpperCase()}
+              </div>
+          }
+        </div>
+        <span className="text-xs font-medium max-w-[90px] truncate hidden sm:block">
+          {user.name?.split(" ")[0]}
+        </span>
+        <ChevronDown className={`size-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.96 }}
+            transition={{ duration: 0.15 }}
+            className="absolute right-0 mt-2 w-52 rounded-2xl bg-card border border-border shadow-xl z-50 overflow-hidden"
+          >
+            {/* User info header */}
+            <div className="px-4 py-3 border-b border-border">
+              <p className="text-sm font-semibold truncate">{user.name}</p>
+              <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+            </div>
+            {/* Logout */}
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-400 hover:bg-red-500/8 transition-colors"
+            >
+              <LogOut className="size-4" />
+              Sign out
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 function OnboardingPage() {
   const [tab, setTab] = useState<Tab>("create");
@@ -91,8 +166,9 @@ function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground theme-app-bg flex flex-col items-center justify-center px-4 py-8 relative">
-      <div className="absolute right-4 top-4">
+      <div className="absolute right-4 top-4 flex items-center gap-2">
         <ThemeToggle />
+        <UserMenu />
       </div>
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <div className="text-center mb-8">
