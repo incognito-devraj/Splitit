@@ -372,6 +372,11 @@ function Dashboard() {
   const netPrefix = netBalance > 0 ? "+" : netBalance < 0 ? "−" : "";
   const targetNetText = `${netPrefix}₹${Math.round(absNet).toLocaleString("en-IN")}`;
   const netFontScale = Math.min(15, 75 / targetNetText.length);
+  const pillAmountLength = Math.max(
+    `₹${Math.round(toCollect).toLocaleString("en-IN")}`.length,
+    `₹${Math.round(toPay).toLocaleString("en-IN")}`.length,
+  );
+  const pillAmountFontScale = Math.min(12, 68 / pillAmountLength);
 
   return (
     <AppShell hideTopBar dashboardLayout>
@@ -442,8 +447,6 @@ function Dashboard() {
                   { label: "To collect", animValue: animCollect, targetValue: toCollect, Icon: ArrowDownLeft, delay: 0.75 },
                   { label: "To pay",     animValue: animPay,     targetValue: toPay,     Icon: ArrowUpRight,  delay: 0.88 },
                 ].map(({ label, animValue, targetValue, Icon, delay }) => {
-                  const targetText = `₹${Math.round(targetValue).toLocaleString("en-IN")}`;
-                  const amountFontScale = Math.min(12, 56 / targetText.length);
                   return (
                   <motion.div
                     key={label}
@@ -460,7 +463,7 @@ function Dashboard() {
                       <div className="text-white/80 text-xs font-semibold leading-none mb-1 whitespace-nowrap">{label}</div>
                       <div
                         className="whitespace-nowrap font-extrabold tabular leading-none"
-                        style={{ fontSize: `clamp(0.625rem, ${amountFontScale}cqi, 1.25rem)` }}
+                        style={{ fontSize: `clamp(0.625rem, ${pillAmountFontScale}cqi, 1.25rem)` }}
                       >
                         ₹{Math.round(animValue).toLocaleString("en-IN")}
                       </div>
@@ -477,7 +480,7 @@ function Dashboard() {
                 className="relative z-10 mt-auto pt-4 border-t border-white/25"
               >
                 <div className="balance-footer-row flex items-center gap-2">
-                  <div className="flex items-center gap-2 text-white/75 text-sm font-semibold shrink-0">
+                  <div className="balance-footer-label flex items-center gap-2 text-white/75 text-sm font-semibold shrink-0">
                     <Receipt className="size-4" />
                     Total spent
                   </div>
