@@ -63,9 +63,9 @@ function useCountUp(target: number, durationMs = 900, startDelay = 300) {
 // ── Tab bar — merged INTO the card beneath balance card ──────────────────────
 function TabBar({ active, onChange }: { active: PillTab; onChange: (t: PillTab) => void }) {
   const tabs: { id: PillTab; label: string; icon: React.ElementType }[] = [
-    { id: "balances",   label: "Balance",    icon: Wallet    },
-    { id: "settlement", label: "Settlement", icon: Handshake },
     { id: "expenses",   label: "Expenses",   icon: Receipt   },
+    { id: "settlement", label: "Settlement", icon: Handshake },
+    { id: "balances",   label: "Balance",    icon: Wallet    },
   ];
   return (
     <div className="flex gap-1 p-1 bg-muted/60 rounded-2xl">
@@ -300,7 +300,7 @@ function Dashboard() {
   const { user } = useAuth();
   const openSheet = useSheet((s) => s.openSheet);
   const [selectedExpense, setSelectedExpense] = useState<ApiExpense | null>(null);
-  const [activeTab, setActiveTab] = useState<PillTab>("balances");
+  const [activeTab, setActiveTab] = useState<PillTab>("expenses");
   const activeGroupId = user?.groupId ?? null;
 
   // Warm the group cache (consumed by DesktopTopBar's GroupSwitcher)
@@ -370,6 +370,8 @@ function Dashboard() {
   const animGroup   = useCountUp(inView ? totalSpent  : 0, 800, 1050);
 
   const netPrefix = netBalance > 0 ? "+" : netBalance < 0 ? "−" : "";
+  const targetNetText = `${netPrefix}₹${Math.round(absNet).toLocaleString("en-IN")}`;
+  const netFontScale = Math.min(15, 75 / targetNetText.length);
 
   return (
     <AppShell hideTopBar dashboardLayout>
@@ -418,7 +420,10 @@ function Dashboard() {
                       animate={inView ? { opacity: 1, y: 0 } : {}}
                       transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      <div className="balance-amount mt-2 font-extrabold tabular tracking-tight leading-none">
+                      <div
+                        className="balance-amount mt-2 whitespace-nowrap font-extrabold tabular tracking-tight leading-none"
+                        style={{ fontSize: `clamp(1rem, ${netFontScale}cqi, 4.5rem)` }}
+                      >
                         {netPrefix}₹{Math.round(animNet).toLocaleString("en-IN")}
                       </div>
                       <p className="balance-status mt-2 text-sm font-medium text-white/80">
@@ -432,30 +437,37 @@ function Dashboard() {
                 <WalletIllustration size={280} />
               </div>
 
-              <div className="balance-actions relative z-10 mt-3 flex flex-wrap items-center gap-3 pt-0">
+              <div className="balance-actions relative z-10 mt-3 grid grid-cols-2 items-center gap-3 pt-0">
                 {[
-                  { label: "To collect", animValue: animCollect, Icon: ArrowDownLeft, delay: 0.75 },
-                  { label: "To pay",     animValue: animPay,     Icon: ArrowUpRight,  delay: 0.88 },
-                ].map(({ label, animValue, Icon, delay }) => (
+                  { label: "To collect", animValue: animCollect, targetValue: toCollect, Icon: ArrowDownLeft, delay: 0.75 },
+                  { label: "To pay",     animValue: animPay,     targetValue: toPay,     Icon: ArrowUpRight,  delay: 0.88 },
+                ].map(({ label, animValue, targetValue, Icon, delay }) => {
+                  const targetText = `₹${Math.round(targetValue).toLocaleString("en-IN")}`;
+                  const amountFontScale = Math.min(12, 56 / targetText.length);
+                  return (
                   <motion.div
                     key={label}
                     initial={{ opacity: 0, y: 10, scale: 0.96 }}
                     animate={inView && !balLoading ? { opacity: 1, y: 0, scale: 1 } : {}}
                     transition={{ duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] }}
                     whileHover={{ y: -2, scale: 1.02 }}
-                    className="flex-none rounded-full bg-white/15 backdrop-blur-sm py-2.5 px-4 border border-white/20 flex items-center justify-center gap-2.5 shadow-sm"
+                    className="balance-action-pill w-full min-w-0 rounded-full bg-white/15 backdrop-blur-sm py-2.5 px-4 border border-white/20 flex items-center justify-center gap-2.5 shadow-sm"
                   >
                     <div className="size-9 rounded-full bg-white/25 backdrop-blur-sm grid place-items-center shrink-0">
                       <Icon className="size-4 text-white" />
                     </div>
-                    <div>
-                      <div className="text-white/80 text-xs font-semibold leading-none mb-1">{label}</div>
-                      <div className="text-xl font-extrabold tabular leading-none">
+                    <div className="min-w-0">
+                      <div className="text-white/80 text-xs font-semibold leading-none mb-1 whitespace-nowrap">{label}</div>
+                      <div
+                        className="whitespace-nowrap font-extrabold tabular leading-none"
+                        style={{ fontSize: `clamp(0.625rem, ${amountFontScale}cqi, 1.25rem)` }}
+                      >
                         ₹{Math.round(animValue).toLocaleString("en-IN")}
                       </div>
                     </div>
                   </motion.div>
-                ))}
+                  );
+                })}
               </div>
 
               <motion.div
@@ -524,7 +536,7 @@ function Dashboard() {
           <div className="p-3 border-b border-border/60 shrink-0">
             <TabBar active={activeTab} onChange={setActiveTab} />
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar p-4">
+          <div className="dashboard-tab-content flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar p-4">
             <AnimatePresence mode="wait">
               {activeTab === "balances" && (
                 <motion.div key={`balances-${activeGroupId ?? "none"}`} className="h-full"
