@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Copy, Check, UserMinus, X, UserCheck, UserX, Clock, Users } from "lucide-react";
+import { Copy, Check, UserMinus, UserCheck, UserX, Clock, Users } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { balanceApi, groupApi, joinRequestApi } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth";

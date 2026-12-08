@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Share2, X, TrendingUp, Users, Receipt, Wallet, Copy, Check, Trash2, Calendar, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Share2, X, TrendingUp, Users, Receipt, Wallet, Trash2, Calendar, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { CATEGORIES } from "@/lib/store";
 import { expenseApi, summaryApi, balanceApi, groupApi } from "@/lib/api/endpoints";
@@ -254,8 +254,8 @@ function Reports() {
         <p className="text-sm text-muted-foreground mt-0.5">Spending overview &amp; analytics</p>
       </div>
 
-      {/* KPI row — always 4 columns, compact cards */}
-      <StaggerList className="grid grid-cols-4 gap-2 sm:gap-3 mb-4">
+      {/* KPI row — icon left (big), value+label right */}
+      <StaggerList className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         {kpis.map((k, i) => {
           const Icon = k.icon;
           return (
@@ -263,16 +263,20 @@ function Reports() {
               key={k.label}
               variants={cardVariants}
               transition={{ ...SPRING, delay: i * 0.07 }}
-              className="rounded-2xl bg-card border border-border p-3 shadow-[0_1px_2px_rgba(0,0,0,.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,.07)] transition-shadow duration-200"
+              className="rounded-2xl bg-card border border-border px-4 py-3.5 shadow-[var(--shadow-card)] flex items-center gap-3 hover:shadow-[0_6px_18px_rgba(0,0,0,.08)] transition-shadow duration-200"
             >
-              <div className="size-7 rounded-lg grid place-items-center mb-2"
-                style={{ background: `color-mix(in oklab, ${k.tint} 18%, transparent)` }}>
-                <Icon className="size-3.5" style={{ color: k.tint }} />
+              {/* Big icon — left */}
+              <div className="size-10 rounded-2xl grid place-items-center shrink-0"
+                style={{ background: `color-mix(in oklab, ${k.tint} 20%, transparent)` }}>
+                <Icon className="size-5" style={{ color: k.tint }} />
               </div>
-              {isLoading
-                ? <div className="h-5 w-12 bg-muted rounded animate-pulse" />
-                : <div className="text-sm font-bold tabular leading-tight">{k.value}</div>}
-              <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{k.label}</div>
+              {/* Value + label — right */}
+              <div className="min-w-0">
+                {isLoading
+                  ? <div className="h-5 w-14 bg-muted rounded animate-pulse mb-1" />
+                  : <div className="text-lg font-extrabold tabular leading-tight">{k.value}</div>}
+                <div className="text-xs text-muted-foreground leading-tight">{k.label}</div>
+              </div>
             </motion.div>
           );
         })}
@@ -284,20 +288,20 @@ function Reports() {
         transition={{ ...SPRING, delay: 0.1 }}
         className="mb-5"
       >
-        <div className={`flex gap-2 ${isAdmin ? "" : "justify-center"}`}>
-          {/* Share Full Report — always visible */}
+        <div className="flex gap-2 justify-center flex-wrap">
+          {/* Share Report — compact, not full-width */}
           <button
             onClick={() => setAdminStep("date-picker")}
             disabled={generateMutation.isPending}
-            className={`${isAdmin ? "flex-1" : "h-10 px-6"} h-10 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.18)] hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-50`}
+            className="inline-flex items-center gap-2 h-9 px-5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.18)] hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-50"
           >
             {generateMutation.isPending
               ? <span className="size-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               : <Share2 className="size-4" />}
-            <span className="truncate">{generateMutation.isPending ? "Generating…" : "Share Report"}</span>
+            {generateMutation.isPending ? "Generating…" : "Share Report"}
           </button>
 
-          {/* Clear All Expenses — admin only */}
+          {/* Clear Expenses — admin only, compact */}
           {isAdmin && (
             <button
               onClick={() => {
@@ -305,14 +309,14 @@ function Reports() {
                 setShowClearDialog(true);
               }}
               disabled={clearMutation.isPending}
-              className={`flex-1 h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 border ${
+              className={`inline-flex items-center gap-2 h-9 px-5 rounded-xl text-sm font-semibold transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 border ${
                 reportShared
                   ? "bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/15"
                   : "bg-muted/60 text-muted-foreground border-border cursor-default"
               }`}
             >
               <Trash2 className="size-4 shrink-0" />
-              <span className="truncate">Clear Expenses</span>
+              Clear Expenses
             </button>
           )}
         </div>
@@ -341,13 +345,6 @@ function Reports() {
         className="rounded-3xl bg-card border border-border p-4 mb-4 shadow-[0_1px_2px_rgba(0,0,0,.04)]">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold">Members &amp; Balances</h2>
-          {group?.inviteCode && (
-            <button onClick={copyCode}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-muted text-xs font-mono font-bold tracking-widest hover:bg-primary/10 hover:text-primary transition-colors">
-              {group.inviteCode}
-              {copied ? <Check className="size-3 text-green-400" /> : <Copy className="size-3 text-muted-foreground" />}
-            </button>
-          )}
         </div>
 
         {balLoading && (
@@ -357,7 +354,7 @@ function Reports() {
         )}
 
         <div className="space-y-2">
-          {memberBalances.map((b, i) => {
+          {memberBalances.map((b: (typeof memberBalances)[0], i: number) => {
             const isMe = b.userId === user?._id;
             const positive = b.netBalance >= 0;
             const settled = Math.abs(b.netBalance) < 0.5;
@@ -398,7 +395,7 @@ function Reports() {
                 <span className="text-[10px] text-muted-foreground px-1 shrink-0">Guests</span>
                 <div className="flex-1 h-px bg-border/60" />
               </div>
-              {guestBalances.map((g, i) => {
+              {guestBalances.map((g: (typeof guestBalances)[0], i: number) => {
                 const settled = Math.abs(g.netBalance) < 0.5;
                 return (
                   <motion.div key={g.userId}
