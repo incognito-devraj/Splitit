@@ -1,19 +1,19 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Home, Receipt, Users, BarChart3, Plus, Layers, type LucideIcon } from "lucide-react";
+import { Home, Receipt, Plus, Layers, Handshake, type LucideIcon } from "lucide-react";
 import { useSheet } from "@/lib/sheet";
 
 type Tab = { to: string; label: string; icon: LucideIcon };
 
 const leftTabs: Tab[] = [
-  { to: "/",       label: "Home",   icon: Home },
-  { to: "/groups", label: "Groups", icon: Layers },
+  { to: "/",           label: "Home",       icon: Home      },
+  { to: "/groups",     label: "Groups",     icon: Layers    },
 ];
 
 const rightTabs: Tab[] = [
-  { to: "/expenses", label: "Expenses", icon: Receipt },
-  { to: "/reports",  label: "Reports",  icon: BarChart3 },
+  { to: "/settlement", label: "Settle",     icon: Handshake },
+  { to: "/expenses",   label: "Expenses",   icon: Receipt   },
 ];
 
 export function BottomNav() {
@@ -65,23 +65,24 @@ export function BottomNav() {
 
   return (
     <nav
-      className={`fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden transition-all duration-300 ${
+      className={`fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden transition-all duration-300 ${
         visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
       }`}
     >
-      <div className="mx-auto max-w-md px-3 pb-3">
-        <div className="glass rounded-3xl shadow-[var(--shadow-card)] px-2 py-2 relative backdrop-blur-2xl">
+      {/* Constrain width so the bar never stretches too wide on small zoomed viewports */}
+      <div className="mx-auto w-full max-w-sm px-3 pb-3">
+        <div className="glass rounded-3xl shadow-[var(--shadow-card)] px-2 py-1.5 relative backdrop-blur-2xl">
           <ul className="flex items-center justify-between">
             {leftTabs.map(renderTab)}
-            {/* Center FAB */}
+            {/* Center FAB — sized in rem so it scales with browser zoom */}
             <li className="flex-1 flex justify-center">
               <motion.button
                 aria-label="Add expense"
                 onClick={() => openSheet()}
                 whileTap={{ scale: 0.92 }}
-                className="relative -top-5 size-14 rounded-full gradient-primary text-primary-foreground grid place-items-center shadow-[var(--shadow-float)] animate-pulse-glow"
+                className="relative -top-4 w-12 h-12 rounded-full gradient-primary text-primary-foreground grid place-items-center shadow-[var(--shadow-float)] animate-pulse-glow"
               >
-                <Plus className="size-6" strokeWidth={2.5} />
+                <Plus className="size-5" strokeWidth={2.5} />
               </motion.button>
             </li>
             {rightTabs.map(renderTab)}
