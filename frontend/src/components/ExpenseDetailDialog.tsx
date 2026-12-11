@@ -67,6 +67,12 @@ export function ExpenseDetailDialog({
   const participantCount = expense
     ? expense.sharedWith.length + (expense.guestParticipants?.length ?? 0)
     : 0;
+  const shareForMember = (memberId: string) => {
+    const entry = expense?.splitDetails?.find((item) =>
+      (typeof item.member === "string" ? item.member : item.member._id) === memberId,
+    );
+    return entry?.amount ?? expense?.splitAmount ?? 0;
+  };
 
   // Only the person who added (paid for) the expense can edit/delete it
   const canEdit = !!expense && !expense.isDeleted && expense.paidBy._id === user?._id;
@@ -231,7 +237,7 @@ export function ExpenseDetailDialog({
                   <div className="rounded-2xl bg-muted/60 p-4">
                     <div className="text-xs text-muted-foreground font-medium">Split amount</div>
                     <div className="mt-1.5 text-lg font-bold tabular">
-                      {formatSplit(expense.splitAmount)}
+                      {expense.splitMethod && expense.splitMethod !== "equal" ? "Custom split" : formatSplit(expense.splitAmount)}
                     </div>
                   </div>
                   <div className="rounded-2xl bg-muted/60 p-4">
@@ -264,7 +270,7 @@ export function ExpenseDetailDialog({
                           </div>
                         </div>
                         <div className="text-sm font-semibold tabular shrink-0">
-                          {formatINR(expense.splitAmount)}
+                          {formatINR(shareForMember(person._id))}
                         </div>
                       </div>
                     ))}

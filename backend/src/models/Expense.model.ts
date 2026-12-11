@@ -12,9 +12,11 @@ export interface IExpense extends Document {
   _id: Types.ObjectId;
   title: string;
   category: ExpenseCategory;
+  splitMethod: 'equal' | 'unequal' | 'percent' | 'shares';
   amount: number;
   paidBy: Types.ObjectId;
   sharedWith: Types.ObjectId[];
+  splitDetails: { member: Types.ObjectId; amount: number }[];
   guestParticipants: Types.ObjectId[];
   splitAmount: number;
   totalParticipants: number;
@@ -31,6 +33,7 @@ const expenseSchema = new Schema<IExpense>(
   {
     title:    { type: String, trim: true, maxlength: 200, default: '' },
     category: { type: String, enum: CATEGORIES, required: true },
+    splitMethod: { type: String, enum: ['equal', 'unequal', 'percent', 'shares'], default: 'equal' },
     amount:   { type: Number, required: true, min: [0.01, 'Amount must be > 0'] },
     paidBy:   { type: Schema.Types.ObjectId, ref: 'User', required: true },
     sharedWith: {
@@ -42,6 +45,13 @@ const expenseSchema = new Schema<IExpense>(
         },
         message: 'Expense must have at least 1 participant',
       },
+    },
+    splitDetails: {
+      type: [{
+        member: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        amount: { type: Number, required: true, min: 0 },
+      }],
+      default: [],
     },
     guestParticipants: {
       type: [{ type: Schema.Types.ObjectId, ref: 'GuestParticipant' }],

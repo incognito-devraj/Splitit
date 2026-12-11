@@ -4,6 +4,24 @@ import { ExpenseAudit } from '../models/ExpenseAudit.model';
 import { GuestParticipant } from '../models/GuestParticipant.model';
 import { User } from '../models/User.model';
 import { AppError } from '../middleware/error.middleware';
+
+function rescaleSplitDetails(
+  entries: { member: Types.ObjectId; amount: number }[],
+  totalAmount: number,
+  equally = false,
+) {
+  const totalCents = Math.round(totalAmount * 100);
+  const weights = entries.map((entry) => equally ? 1 : Math.max(0, Math.round(entry.amount * 100)));
+  const weightTotal = weights.reduce((sum, weight) => sum + weight, 0);
+  if (weightTotal <= 0) return [];
+  const raw = weights.map((weight) => totalCents * weight / weightTotal);
+  const cents = raw.map(Math.floor);
+  let remainder = totalCents - cents.reduce((sum, value) => sum + value, 0);
+  const order = raw.map((value, index) => ({ index, fraction: value - cents[index] }))
+    .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
+  for (let index = 0; index < remainder; index++) cents[order[index].index]++;
+  return entries.map((entry, index) => ({ member: entry.member, amount: cents[index] / 100 }));
+}
 import { paginate } from '../utils/response';
 import { logger } from '../utils/logger';
 import { withMongoTransaction } from '../utils/mongo';
@@ -60,7 +78,9 @@ export async function createExpense(
   body: {
     title: string;
     category: ExpenseCategory;
+    splitMethod?: 'equal' | 'unequal' | 'percent' | 'shares';
     amount: number;
+    splitDetails?: { member: string; amount: number }[];
     paidBy?: string;       // optional — if omitted, defaults to the logged-in user
     sharedWith: string[];
     guestNames?: string[];
@@ -92,31 +112,44 @@ export async function createExpense(
   ]);
 
   const totalParticipants = sharedWithIds.length + guestIds.length;
-  const splitAmount = Math.round((body.amount / totalParticipants) * 100) / 100;
+  const amount = Math.round(body.amount * 100) / 100;
+  const splitAmount = Math.round((amount / totalParticipants) * 100) / 100;
+  const splitDetails = (body.splitDetails ?? []).map((entry) => {
+    const member = sharedWithIds.find((id) => id.toString() === entry.member);
+    if (!member) throw new AppError('Split entry references a non-participant', 400);
+    return { member, amount: Math.round(entry.amount * 100) / 100 };
+  });
 
-  const expense = await Expense.create({
+  const expenseData = {
     title:             body.title,
     category:          body.category,
-    amount:            body.amount,
+    splitMethod:       body.splitMethod ?? 'equal',
+    amount,
     paidBy:            new Types.ObjectId(payerId),
     sharedWith:        sharedWithIds,
+    splitDetails,
     guestParticipants: guestIds,
     splitAmount,
     totalParticipants,
     notes:             body.notes,
     groupId:           new Types.ObjectId(groupId),
+  };
+
+  const expense = await withMongoTransaction('createExpense', async (session) => {
+    const options = session ? { session } : {};
+    const [created] = await Expense.create([expenseData], options);
+    await ExpenseAudit.create([{
+      expenseId: created._id,
+      groupId:   created.groupId,
+      action:    'created',
+      editedBy:  new Types.ObjectId(userId),
+      oldData:   null,
+      newData:   created.toObject(),
+    }], options);
+    return created;
   });
 
-  await ExpenseAudit.create({
-    expenseId: expense._id,
-    groupId:   expense.groupId,
-    action:    'created',
-    editedBy:  new Types.ObjectId(userId),
-    oldData:   null,
-    newData:   expense.toObject(),
-  });
-
-  logger.info(`Expense created ₹${body.amount} [${body.category}] paidBy=${payerId} group=${groupId} guests=${guestIds.length}`);
+  logger.info(`Expense created ₹${amount} [${body.category}] paidBy=${payerId} group=${groupId} guests=${guestIds.length}`);
   const created = await populateExpense(expense._id.toString());
   return created ? normaliseExpense(created) : created;
 }
@@ -144,6 +177,7 @@ export async function listExpenses(
     Expense.find(filter)
       .populate('paidBy',             'name email avatar')
       .populate('sharedWith',         'name email avatar')
+      .populate('splitDetails.member', 'name email avatar')
       .populate('guestParticipants',  'name')
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -224,25 +258,41 @@ export async function updateExpense(
     const totalParticipants = newShared.length + newGuests.length;
     if (totalParticipants < 1) throw new AppError('Expense must have at least 1 participant', 400);
 
+    const sameMembers = new Set(newShared.map(String)).size === newShared.length
+      && newShared.length === expense.sharedWith.length
+      && newShared.every((id) => (expense.sharedWith as Types.ObjectId[]).some((oldId) => oldId.toString() === id.toString()));
+    const oldGuests = (expense.guestParticipants as Types.ObjectId[]).map((id) => id.toString()).sort();
+    const nextGuests = newGuests.map((id) => id.toString()).sort();
+    const sameGuests = oldGuests.length === nextGuests.length && oldGuests.every((id, index) => id === nextGuests[index]);
+    const preservedSplits = sameMembers && sameGuests && expense.splitDetails?.length === newShared.length
+      ? rescaleSplitDetails(
+        expense.splitDetails as { member: Types.ObjectId; amount: number }[],
+        newAmount,
+        expense.splitMethod === 'equal',
+      )
+      : [];
+
     expense.amount            = newAmount;
     expense.sharedWith        = newShared;
     expense.guestParticipants = newGuests;
     expense.totalParticipants = totalParticipants;
     expense.splitAmount       = Math.round((newAmount / totalParticipants) * 100) / 100;
+    expense.splitDetails      = preservedSplits;
+    if (preservedSplits.length === 0) expense.splitMethod = 'equal';
   }
 
-  await expense.save();
-
-  // Mark as edited so the UI can show the "Edited" badge
-  await Expense.updateOne({ _id: expense._id }, { $set: { isEdited: true } });
-
-  await ExpenseAudit.create({
-    expenseId: expense._id,
-    groupId:   expense.groupId,
-    action:    'updated',
-    editedBy:  new Types.ObjectId(userId),
-    oldData,
-    newData:   expense.toObject(),
+  expense.isEdited = true;
+  await withMongoTransaction('updateExpense', async (session) => {
+    const options = session ? { session } : {};
+    await expense.save(options);
+    await ExpenseAudit.create([{
+      expenseId: expense._id,
+      groupId:   expense.groupId,
+      action:    'updated',
+      editedBy:  new Types.ObjectId(userId),
+      oldData,
+      newData:   expense.toObject(),
+    }], options);
   });
 
   const updated = await populateExpense(expenseId);
@@ -260,17 +310,21 @@ export async function deleteExpense(expenseId: string, groupId: string, userId: 
   }
   if (expense.isDeleted) throw new AppError('Expense is already deleted', 400);
 
+  const oldData = expense.toObject();
   expense.isDeleted = true;
   expense.deletedAt = new Date();
-  await expense.save();
-
-  await ExpenseAudit.create({
-    expenseId: expense._id,
-    groupId:   expense.groupId,
-    action:    'deleted',
-    editedBy:  new Types.ObjectId(userId),
-    oldData:   expense.toObject(),
-    newData:   expense.toObject(),
+  const newData = expense.toObject();
+  await withMongoTransaction('deleteExpense', async (session) => {
+    const options = session ? { session } : {};
+    await expense.save(options);
+    await ExpenseAudit.create([{
+      expenseId: expense._id,
+      groupId:   expense.groupId,
+      action:    'deleted',
+      editedBy:  new Types.ObjectId(userId),
+      oldData,
+      newData,
+    }], options);
   });
 
   logger.info(`Expense ${expenseId} soft-deleted by ${userId}`);
@@ -301,6 +355,7 @@ function populateExpense(id: string) {
   return Expense.findById(id)
     .populate('paidBy',            'name email avatar')
     .populate('sharedWith',        'name email avatar')
+    .populate('splitDetails.member', 'name email avatar')
     .populate('guestParticipants', 'name')
     .lean();
 }

@@ -213,7 +213,7 @@ function Expenses() {
                             <div className={`font-semibold tabular ${isDeleted ? "line-through text-muted-foreground" : ""}`}>{formatINR(e.amount)}</div>
                             {!isDeleted && (
                               <div className="text-[10px] text-muted-foreground">
-                                {formatSplit(e.splitAmount)}
+                                {e.splitMethod && e.splitMethod !== "equal" ? "Custom split" : formatSplit(e.splitAmount)}
                               </div>
                             )}
                           </div>

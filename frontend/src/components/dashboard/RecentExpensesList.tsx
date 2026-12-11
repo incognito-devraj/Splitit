@@ -88,7 +88,7 @@ export function RecentExpensesList({ expenses, isLoading, onAddFirst, onSelect }
               </div>
               <div className="text-right shrink-0">
                 <div className="font-semibold tabular text-sm">{formatINR(e.amount)}</div>
-                <div className="text-[10px] text-muted-foreground">{formatSplit(e.splitAmount)}</div>
+                <div className="text-[10px] text-muted-foreground">{e.splitMethod && e.splitMethod !== "equal" ? "Custom split" : formatSplit(e.splitAmount)}</div>
               </div>
             </motion.button>
           );

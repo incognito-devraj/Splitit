@@ -81,13 +81,22 @@ export function buildPairDebts(
     const payerName = exp.paidBy.name;
     const payerAvatar = exp.paidBy.avatar ?? "";
 
-    const totalParts = exp.totalParticipants ?? exp.sharedWith.length;
+    const totalParts = exp.totalParticipants ?? exp.sharedWith.length + (exp.guestParticipants?.length ?? 0);
     if (totalParts < 1) continue;
 
     // Integer paise per share (floor, remainder ignored — matches backend logic)
-    const shareP = Math.floor(Math.round(exp.amount * 100) / totalParts);
+    const amountP = Math.round(exp.amount * 100);
+    const baseShareP = Math.floor(amountP / totalParts);
+    let remainderP = amountP - baseShareP * totalParts;
+    const customShares = new Map((exp.splitDetails ?? []).map((entry) => [
+      typeof entry.member === "string" ? entry.member : entry.member._id,
+      Math.round(entry.amount * 100),
+    ]));
 
     for (const member of exp.sharedWith as ApiUser[]) {
+      const shareP = customShares.has(member._id)
+        ? customShares.get(member._id)!
+        : baseShareP + (remainderP-- > 0 ? 1 : 0);
       if (member._id === payerId) continue;   // payer doesn't owe themselves
 
       const key = `${member._id}→${payerId}`;

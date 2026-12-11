@@ -161,7 +161,14 @@ function Reports() {
           const cat = CATEGORIES.find((c) => c.id === e.category);
           lines.push(`${cat?.emoji ?? "🛒"} ${fmt(e.amount)} — ${e.title || e.category}`);
           lines.push(`👤 Paid by: ${e.paidBy?.name ?? "?"}`);
-          lines.push(`💰 Each pays: ${fmt(e.splitAmount)}`);
+          if (e.splitDetails?.length) {
+            for (const share of e.splitDetails) {
+              const person = typeof share.member === "string" ? share.member : share.member.name;
+              lines.push(`💰 ${person}: ${fmt(share.amount)}`);
+            }
+          } else {
+            lines.push(`💰 Each pays (average): ${fmt(e.splitAmount)}`);
+          }
           if (parts.length) lines.push(`👥 ${parts.join(", ")}`);
           lines.push(""); // blank line between expenses
         }

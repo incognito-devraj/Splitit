@@ -74,6 +74,17 @@ export async function computeGroupBalances(groupId: string): Promise<BalanceEntr
     net.set(payerId,  (net.get(payerId)  ?? 0) + amtP);
     paid.set(payerId, (paid.get(payerId) ?? 0) + amtP);
 
+    const splitDetails = (exp as { splitDetails?: { member: Types.ObjectId; amount: number }[] }).splitDetails ?? [];
+    if (splitDetails.length > 0) {
+      for (const entry of splitDetails) {
+        const id = entry.member.toString();
+        const share = Math.round(entry.amount * 100);
+        net.set(id, (net.get(id) ?? 0) - share);
+        owed.set(id, (owed.get(id) ?? 0) + share);
+      }
+      continue;
+    }
+
     // Debit each registered member
     for (const uid of exp.sharedWith) {
       const id    = uid.toString();

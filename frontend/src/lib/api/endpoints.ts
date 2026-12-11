@@ -32,9 +32,11 @@ export interface ApiExpense {
   _id: string;
   title: string;
   category: string;
+  splitMethod?: "equal" | "unequal" | "percent" | "shares";
   amount: number;
   paidBy: ApiUser;
   sharedWith: ApiUser[];
+  splitDetails?: { member: ApiUser | string; amount: number }[];
   guestParticipants: ApiGuestParticipant[];
   splitAmount: number;
   totalParticipants: number;
@@ -180,9 +182,11 @@ export const expenseApi = {
   create: (body: {
     title: string;
     category: string;
+    splitMethod?: "equal" | "unequal" | "percent" | "shares";
     amount: number;
     paidBy?: string;
     sharedWith: string[];
+    splitDetails?: { member: string; amount: number }[];
     guestNames?: string[];
     notes: string;
   }) =>
