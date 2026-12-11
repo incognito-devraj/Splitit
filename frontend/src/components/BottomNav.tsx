@@ -1,8 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Home, Receipt, Plus, Handshake, BarChart3, type LucideIcon } from "lucide-react";
-import { useSheet } from "@/lib/sheet";
+import { Home, Receipt, Handshake, BarChart3, type LucideIcon } from "lucide-react";
 
 type Tab = { to: string; label: string; icon: LucideIcon };
 
@@ -18,7 +17,6 @@ const rightTabs: Tab[] = [
 
 export function BottomNav() {
   const { pathname } = useLocation();
-  const openSheet = useSheet((s) => s.openSheet);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -74,17 +72,8 @@ export function BottomNav() {
         <div className="glass rounded-3xl shadow-[var(--shadow-card)] px-2 py-1.5 relative backdrop-blur-2xl">
           <ul className="flex items-center justify-between">
             {leftTabs.map(renderTab)}
-            {/* Center FAB — sized in rem so it scales with browser zoom */}
-            <li className="flex-1 flex justify-center">
-              <motion.button
-                aria-label="Add expense"
-                onClick={() => openSheet()}
-                whileTap={{ scale: 0.92 }}
-                className="relative -top-4 w-12 h-12 rounded-full gradient-primary text-primary-foreground grid place-items-center shadow-[var(--shadow-float)] animate-pulse-glow"
-              >
-                <Plus className="size-5" strokeWidth={2.5} />
-              </motion.button>
-            </li>
+            {/* Center — empty spacer; the Dynamic Island button renders itself via AddExpenseSheet */}
+            <li className="flex-1 flex justify-center" />
             {rightTabs.map(renderTab)}
           </ul>
         </div>

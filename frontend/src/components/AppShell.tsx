@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { BottomNav } from "./BottomNav";
 import { AddExpenseSheet } from "./AddExpenseSheet";
-import { useSheet } from "@/lib/sheet";
 import { authApi, groupApi } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth";
 import { QK } from "@/lib/queryKeys";
@@ -143,7 +142,6 @@ function MobileHeader() {
 
 // ── AppShell ──────────────────────────────────────────────────────────────────
 export function AppShell({ children, hideTopBar, dashboardLayout }: { children: ReactNode; hideTopBar?: boolean; dashboardLayout?: boolean }) {
-  const openSheet = useSheet((s) => s.openSheet);
   return (
     <div className={`bg-background text-foreground theme-app-bg ${dashboardLayout ? "dashboard-layout" : "min-h-screen"}`}>
       <div className={`flex ${dashboardLayout ? "dashboard-shell" : "min-h-screen"}`}>
@@ -163,7 +161,6 @@ export function AppShell({ children, hideTopBar, dashboardLayout }: { children: 
         </div>
       </div>
       <BottomNav />
-      <DesktopFab onClick={() => openSheet()} />
       <AddExpenseSheet />
     </div>
   );
