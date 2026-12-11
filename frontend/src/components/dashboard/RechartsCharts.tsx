@@ -63,7 +63,7 @@ export default function RechartsCharts(props: ChartProps) {
             tick={{ fontSize: 10, fill: "var(--color-muted-foreground)" }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v: number) => `₹${(v / 1000).toFixed(0)}k`}
+            tickFormatter={(v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`}
           />
           <Tooltip content={<CustomTooltip />} />
           <Area
@@ -100,7 +100,7 @@ export default function RechartsCharts(props: ChartProps) {
             tick={{ fontSize: 10, fill: "var(--color-muted-foreground)" }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v: number) => `₹${(v / 1000).toFixed(0)}k`}
+            tickFormatter={(v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`}
           />
           <Tooltip content={<CustomTooltip />} />
           <Bar dataKey="amount" radius={[6, 6, 0, 0]} animationDuration={800} animationEasing="ease-out">

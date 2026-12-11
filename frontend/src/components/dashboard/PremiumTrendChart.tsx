@@ -151,9 +151,7 @@ export function PremiumTrendChart({ data, isLoading, height = 160 }: Props) {
           axisLine={false}
           tickLine={false}
           tickFormatter={(v: number) => {
-            if (v === 0) return "₹0";
-            if (v >= 1000) return `₹${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k`;
-            return `₹${v}`;
+            return `₹${Math.round(v).toLocaleString("en-IN")}`;
           }}
           tick={{ fontSize: 10, fill: "#94a3b8" }}
         />
@@ -182,8 +180,15 @@ export function PremiumTrendChart({ data, isLoading, height = 160 }: Props) {
                   <circle cx={cx} cy={cy} r={10} fill="#22c9a0" fillOpacity={0.18} />
                   <circle cx={cx} cy={cy} r={5} fill="white" stroke="#22c9a0" strokeWidth={2.5} />
                   {isPeak && (
-                    <text x={cx} y={cy - 16} textAnchor="middle" fontSize={10} fontWeight={700} fill="#16a34a">
-                      {peak >= 1000 ? `₹${(peak / 1000).toFixed(1)}k` : `₹${peak}`}
+                    <text
+                      x={isLatest ? cx - 8 : cx}
+                      y={cy - 16}
+                      textAnchor={isLatest ? "end" : "middle"}
+                      fontSize={10}
+                      fontWeight={700}
+                      fill="#16a34a"
+                    >
+                      ₹{peak.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
                     </text>
                   )}
                 </g>
