@@ -184,21 +184,6 @@ export function DesktopTopBar() {
   );
 }
 
-// ── Desktop FAB ───────────────────────────────────────────────────────────────
-function DesktopFab({ onClick }: { onClick: () => void }) {
-  return (
-    <motion.button
-      aria-label="Add expense"
-      onClick={onClick}
-      whileTap={{ scale: 0.94 }}
-      whileHover={{ y: -4, scale: 1.04 }}
-      className="hidden md:grid fixed bottom-6 left-1/2 -translate-x-1/2 z-40 size-14 rounded-full gradient-primary text-primary-foreground place-items-center shadow-[var(--shadow-float)] animate-pulse-glow"
-    >
-      <Plus className="size-6" strokeWidth={2.5} />
-    </motion.button>
-  );
-}
-
 // ── Theme toggle — icon knob, matches reference image ────────────────────────
 function ThemeToggleSwitch() {
   const { theme, toggleTheme } = useTheme();
